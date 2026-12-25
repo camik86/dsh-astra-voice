@@ -1,0 +1,70 @@
+{
+  "name": "dsh-astra-voice",
+  "version": "0.2.0",
+  "description": "Local streaming Mandarin and English dictation for the DSH composer on Windows x64, with optional AI proofreading through a model route you configure.",
+  "license": "MIT",
+  "author": "camik86",
+  "homepage": "https://github.com/camik86/dsh-astra-voice#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/camik86/dsh-astra-voice.git"
+  },
+  "bugs": {
+    "url": "https://github.com/camik86/dsh-astra-voice/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dictation",
+    "speech-to-text",
+    "sherpa-onnx"
+  ],
+  "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-shortcuts"
+      ]
+    }
+  },
+  "scripts": {
+    "model": "node scripts/model.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1",
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

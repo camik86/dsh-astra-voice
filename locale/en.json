@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Astra live dictation",
+    "description": "Local Chinese and English dictation for the DSH composer on Windows x64, via Ctrl+Alt+M or the waveform button, up to 20 minutes across windows. Optional AI proofreading is off by default; when enabled, only your click sends this transcript to the DSH model route you configure. Preview and undo; never auto-submit."
+  }
+}

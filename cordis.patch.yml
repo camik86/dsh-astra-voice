@@ -1,0 +1,4 @@
+- insert:
+    - id: astra-voice
+      name: 'dsh-astra-voice'
+      config: {}
