@@ -4,8 +4,8 @@
 
 > **非官方项目。** 本项目与 DeepSeek 官方无关联，也不代表官方语音功能。DSH 的发行版可能自带官方或实验性的语音输入；本插件是独立实现，默认用本机模型识别，没有与官方语音输入做互斥或集成测试。
 
-- 当前版本：`0.2.0`（包名 `dsh-astra-voice`）。
-- 目标环境：**Windows x64 上的 DSH Desktop 0.3.0-rc.5**。其它操作系统、浏览器部署、远程连接和其它 DSH 版本均未验证。
+- 当前版本：`0.2.1`（包名 `dsh-astra-voice`）。
+- 目标环境：**Windows x64 上的 DSH Desktop**（声明范围 `>=0.3.0-rc.1 <0.5.0-0`，已在 0.4.0-rc.1 上验证可加载；0.3.0-rc.5 为原开发版本）。其它操作系统、浏览器部署、远程连接和其它 DSH 版本均未验证。
 - 识别在本机完成。AI 校对/整理是**默认关闭的可选项**，只使用你自行配置的 DSH 模型路由。
 
 ## 功能
@@ -59,7 +59,7 @@
 
 前置条件：
 
-- Windows x64 与 DSH Desktop 0.3.0-rc.5。
+- Windows x64 与 DSH Desktop `>=0.3.0-rc.1 <0.5.0-0`。
 - Node.js 24（含 npm），以及系统 `PATH` 中的 `curl` 和 `tar`（仅首次准备模型时使用）。
 - 首次准备需要访问 npm 与 GitHub Releases；插件运行时不调用云端语音服务，也不需要语音服务账号。
 
@@ -121,8 +121,8 @@ npm test          # 可选：使用模型发布包自带的语音样本，不需
 
 **Unofficial community plugin** for local streaming Mandarin/English dictation into the current DeepSeek Harness (DSH) composer. It is not affiliated with or endorsed by DeepSeek, and is separate from any official or experimental voice-input feature that may ship with DSH.
 
-- Version `0.2.0`, package `dsh-astra-voice`.
-- Target and tested scope: **Windows x64 and DSH Desktop 0.3.0-rc.5**. Other operating systems, browser-only or remote deployments and other DSH versions are unverified.
+- Version `0.2.1`, package `dsh-astra-voice`.
+- Target and tested scope: **Windows x64 and DSH Desktop** (declared range `>=0.3.0-rc.1 <0.5.0-0`; verified to load on 0.4.0-rc.1, with 0.3.0-rc.5 as the original development version). Other operating systems, browser-only or remote deployments and other DSH versions are unverified.
 - Recognition runs locally. Optional AI proofread/edit is **off by default** and uses only a DSH model route you configure.
 
 ### What it does
@@ -133,7 +133,7 @@ Click the waveform near Send, or press `Ctrl + Alt + M` inside DSH, allow microp
 
 This release documents only the source-directory install. npm publishing, `dsh plugin add github:...` and one-click tarball installs are unverified; model weights are not included in the repository or npm package.
 
-Requires Windows x64, DSH Desktop 0.3.0-rc.5, Node.js 24 with npm, and `curl` plus `tar` on `PATH` for initial model setup. Network access to npm and GitHub Releases is needed only for setup; no cloud speech account is used.
+Requires Windows x64, DSH Desktop `>=0.3.0-rc.1 <0.5.0-0`, Node.js 24 with npm, and `curl` plus `tar` on `PATH` for initial model setup. Network access to npm and GitHub Releases is needed only for setup; no cloud speech account is used.
 
 ```powershell
 git clone https://github.com/camik86/dsh-astra-voice.git
@@ -172,7 +172,7 @@ The microphone is opened only after a click or shortcut. Audio becomes small 16 
 
 ### Limitations
 
-Scope is Windows x64 and DSH Desktop 0.3.0-rc.5; other platforms and DSH versions are unverified. Accuracy is not guaranteed; 160 ms is the audio chunk length, not first-token latency. It is dictation, not full-duplex voice chat: no spoken replies, auto-approval or command execution. Capture continues across window switches but stops when the page is hidden, the session changes or you edit manually; unsent tail audio may be lost. The 20-minute limit includes pauses. Coexistence with an official voice-input plugin is untested. AI configuration has no settings page in this version. No security audit or third-party availability warranty is implied.
+Scope is Windows x64 and DSH Desktop; the declared range `>=0.3.0-rc.1 <0.5.0-0` is supported and verified to load on 0.4.0-rc.1 (0.3.0-rc.5 is the original development version); other platforms and DSH versions are unverified. Accuracy is not guaranteed; 160 ms is the audio chunk length, not first-token latency. It is dictation, not full-duplex voice chat: no spoken replies, auto-approval or command execution. Capture continues across window switches but stops when the page is hidden, the session changes or you edit manually; unsent tail audio may be lost. The 20-minute limit includes pauses. Coexistence with an official voice-input plugin is untested. AI configuration has no settings page in this version. No security audit or third-party availability warranty is implied.
 
 ### License
 
