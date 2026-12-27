@@ -1,6 +1,8 @@
 import Schema from '@deepseek-ai/schemastery'
 import { Engine } from './lib/engine.js'
 import { Polisher } from './lib/polish.js'
+import { modelPresent } from './lib/model.js'
+import { installModel } from './lib/model-setup.js'
 
 export const inject = ['connection', 'webServer']
 
@@ -16,8 +18,32 @@ export const Config = Schema.object({
 export function apply(ctx, config = {}) {
   const engine = new Engine()
   const polisher = new Polisher(ctx, config?.polish)
+  let modelInstall = { state: 'idle', phase: 'idle', received: 0, total: null, error: null }
+  let modelJob = null
+  const modelAbort = new AbortController()
+  ctx.effect(() => () => modelAbort.abort(), 'astra-voice: cancel model setup')
   ctx.effect(() => () => polisher.dispose(), 'astra-voice: cancel polish')
   ctx.effect(() => () => engine.dispose(), 'astra-voice: release recognizer')
+  function ensureModelInstall() {
+    if (modelJob) return
+    modelInstall = { state: 'running', phase: 'checking', received: 0, total: null, error: null }
+    modelJob = (async () => {
+      try {
+        await installModel({
+          signal: modelAbort.signal,
+          onProgress: progress => { modelInstall = { ...modelInstall, ...progress, state: 'running', error: null } },
+        })
+        modelInstall = { state: 'ready', phase: 'ready', received: 0, total: null, error: null }
+      } catch (error) {
+        modelInstall = {
+          state: 'failed', phase: 'failed', received: 0, total: null,
+          error: String(error?.message ?? error).slice(0, 300),
+        }
+      } finally {
+        modelJob = null
+      }
+    })()
+  }
   // Connection supplies the authenticated DSH Peer. Never expose this to guests.
   ctx.connection.rpc.handle('/astra-voice', async (op, payload, signal, peer) => {
     try {
@@ -26,10 +52,15 @@ export function apply(ctx, config = {}) {
         return { ok: true, value: await polisher.run(op, payload, signal, peer) }
       }
       signal.throwIfAborted()
+      if (op === 'prepareModel') {
+        ensureModelInstall()
+        return { ok: true, value: { model: modelPresent(), modelInstall } }
+      }
       const value = await engine.run(op, payload, peer.id)
       if (op === 'status') {
         value.polishAvailable = polisher.available
         value.polishModel = polisher.label
+        value.modelInstall = modelInstall
       }
       return { ok: true, value }
     } catch (error) {

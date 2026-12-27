@@ -167,6 +167,29 @@ export function createPlugin(React) {
         const state = useVoice(id)
         React.useEffect(() => { docks.add(id); return () => { docks.delete(id) } }, [id])
         const { phase, notice, level, seconds } = state
+        const [modelState, setModelState] = React.useState(null)
+        const [modelBusy, setModelBusy] = React.useState(false)
+        const readModel = React.useCallback(async () => {
+          try {
+            const value = await request(connection.rpc, 'status', {})
+            setModelState({ model: value?.model === true, install: value?.modelInstall || null })
+          } catch {}
+        }, [])
+        React.useEffect(() => { if (notice === 'model') void readModel() }, [notice, readModel])
+        React.useEffect(() => {
+          if (modelState?.install?.state !== 'running') return
+          const timer = setInterval(() => { void readModel() }, 1000)
+          return () => clearInterval(timer)
+        }, [modelState?.install?.state, readModel])
+        async function prepareModel() {
+          setModelBusy(true)
+          try {
+            const value = await request(connection.rpc, 'prepareModel', {})
+            setModelState({ model: value?.model === true, install: value?.modelInstall || null })
+          } catch (error) {
+            setModelState(previous => ({ ...(previous || {}), install: { state: 'failed', error: error?.message || 'request' } }))
+          } finally { setModelBusy(false) }
+        }
         const button = (text, action, cls, title, disabled = false) => h('button', { type: 'button', className: cls, onClick: action, disabled,
           title, 'aria-label': title, onMouseDown: e => e.preventDefault() }, text)
         const bar = (...children) => h('div', { className: 'astra-voice-area', 'data-astra-voice': id }, h('div', { className: 'astra-voice-bar' }, ...children))
@@ -195,6 +218,21 @@ export function createPlugin(React) {
         }
         if (phase === 'idle') {
           if (!notice) return null
+          if (notice === 'model') {
+            const install = modelState?.install
+            const running = modelBusy || install?.state === 'running'
+            const ready = install?.state === 'ready' && modelState?.model === true
+            const failed = install?.state === 'failed'
+            const extracting = install?.phase === 'extracting' || install?.phase === 'verifying' || install?.phase === 'checking'
+            const progress = install?.total && install?.received ? ` ${Math.min(100, Math.floor(install.received / install.total * 100))}%` : ''
+            const text = failed ? `${t('modelFailed')}${install?.error ? `: ${install.error}` : ''}` : ready ? t('modelReady') : running
+              ? (extracting ? t('modelExtracting') : t('modelDownloading') + progress)
+              : `${t('model')} ${t('modelNote')}`
+            return bar(
+              h('span', { className: 'av-copy' + (!running && !ready ? ' av-error' : ''), role: failed ? 'alert' : 'status' }, text),
+              !running && !ready ? button(t(failed ? 'retry' : 'modelPrepare'), () => { void prepareModel() }, 'av-primary', t('modelPrepare')) : null,
+              button('×', () => publish(id, idle), '', t('close')))
+          }
           const issue = !neutral.has(notice)
           return bar(h('span', { className: 'av-copy' + (issue ? ' av-error' : ''), role: issue ? 'alert' : 'status' }, t(notice)),
             issue && button(t('retry'), () => toggle(mounted.get(id)), 'av-retry'),

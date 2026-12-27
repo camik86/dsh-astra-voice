@@ -566,7 +566,13 @@ registerProcessor('astra-pcm', AstraPCM);`;
       finishing: "正在收尾",
       hint: "切窗继续收音 · 不自动发送",
       low: "还没收到声音，请检查默认麦克风",
-      model: "本机模型缺失或校验失败，请在插件目录运行 npm run model。",
+      model: "本机听写模型缺失或校验失败，首次使用需要先准备模型。",
+      modelPrepare: "准备模型",
+      modelDownloading: "正在下载听写模型",
+      modelExtracting: "正在解压并校验模型",
+      modelReady: "听写模型已就绪，点击声波开始听写。",
+      modelFailed: "模型准备失败",
+      modelNote: "首次准备会下载约 160 MB，仅在本机使用。",
       busy: "另一个窗口正在听写，请先结束那里的录音。",
       unavailable: "无法使用麦克风，请在桌面端或本机安全页面打开。",
       owner: "请在本机的主窗口使用流式听写。",
@@ -624,7 +630,13 @@ registerProcessor('astra-pcm', AstraPCM);`;
       finishing: "Finishing",
       hint: "Stays on across windows · Draft only",
       low: "No signal yet. Check your default microphone.",
-      model: "Missing or invalid model. Run npm run model in the plugin directory.",
+      model: "The local dictation model is missing or invalid. Prepare it before first use.",
+      modelPrepare: "Prepare model",
+      modelDownloading: "Downloading dictation model",
+      modelExtracting: "Extracting and verifying model",
+      modelReady: "Dictation model is ready. Click the waveform to start.",
+      modelFailed: "Could not prepare the model",
+      modelNote: "First-time setup downloads about 160 MB for local use only.",
       busy: "End dictation in the other window first.",
       unavailable: "Microphone unavailable. Use Desktop or a secure local page.",
       owner: "Use live dictation in your local owner window.",
@@ -649,7 +661,7 @@ registerProcessor('astra-pcm', AstraPCM);`;
   };
 
   // src/style.css
-  var style_default = ".astra-voice-key,.astra-voice-bar button {\n  display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;\n  font:inherit;line-height:1.3;color:var(--dsw-alias-label-primary);border:0;background:transparent;\n  border-radius:9px;box-sizing:border-box;white-space:nowrap;\n}\n.astra-voice-key {width:30px;height:30px;padding:0;border-radius:50%;color:var(--dsw-alias-brand-primary)}\n.astra-voice-key:enabled:hover,.astra-voice-bar button:enabled:hover {background:var(--dsw-alias-interactive-bg-hover)}\n.astra-voice-key:focus-visible,.astra-voice-bar button:focus-visible {outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}\n.astra-voice-key[aria-pressed=true] {background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}\n.astra-voice-key:disabled,.astra-voice-bar button:disabled {opacity:.55;cursor:default}\n.astra-voice-area {width:100%;max-width:916px;min-width:0;margin-inline:auto;align-self:center;container-type:inline-size}\n.astra-voice-bar {\n  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 8px 6px 14px;\n  font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary);\n  background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:15px;\n  box-sizing:border-box;margin:0 0 6px;position:relative;\n}\n.astra-voice-bar button {padding:6px 10px;min-height:30px}\n.astra-voice-bar .av-primary {background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}\n.astra-voice-bar .av-primary:enabled:hover {background:var(--dsw-alias-button-primary-hover)}\n.astra-voice-bar .av-retry {color:var(--dsw-alias-link)}\n.astra-voice-bar .av-progress {width:34px;height:4px;accent-color:var(--dsw-alias-brand-primary)}\n.astra-voice-bar .av-copy {flex:1 1 100px;min-width:0;overflow-wrap:anywhere}\n.astra-voice-bar .av-title {display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:500}\n.astra-voice-bar .av-hint,.astra-voice-bar time {font-weight:400;font-size:12px;color:var(--dsw-alias-label-secondary)}\n.astra-voice-bar time {font-variant-numeric:tabular-nums;white-space:nowrap}\n.astra-voice-bar .av-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-inline-start:auto;align-items:center}\n.astra-voice-bar .av-waves {display:flex;gap:2px;height:24px;align-items:center;color:var(--dsw-alias-brand-primary)}\n.astra-voice-bar .av-waves i {width:3px;border-radius:3px;background:currentColor;transition:height 90ms ease-out}\n.astra-voice-bar .av-error {color:var(--dsw-alias-state-error-primary)}\n.astra-voice-bar .av-preview {flex:1 0 100%;min-width:0;max-height:min(25vh,200px);overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}\n.astra-voice-bar .av-preview:focus-visible {outline:2px solid var(--dsw-alias-brand-primary)}\n@container (max-width: 550px) { .astra-voice-bar .av-copy.av-review {flex-basis:100%} }\n@container (max-width: 480px) { .astra-voice-bar .av-title {gap:2px 6px} .astra-voice-bar {gap:6px;padding-inline:8px} .astra-voice-bar button {padding:6px 8px} }\n@media (prefers-reduced-motion: reduce) { .astra-voice-bar .av-waves i {transition:none} }\n";
+  var style_default = ".astra-voice-key,.astra-voice-bar button {\r\n  display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;\r\n  font:inherit;line-height:1.3;color:var(--dsw-alias-label-primary);border:0;background:transparent;\r\n  border-radius:9px;box-sizing:border-box;white-space:nowrap;\r\n}\r\n.astra-voice-key {width:30px;height:30px;padding:0;border-radius:50%;color:var(--dsw-alias-brand-primary)}\r\n.astra-voice-key:enabled:hover,.astra-voice-bar button:enabled:hover {background:var(--dsw-alias-interactive-bg-hover)}\r\n.astra-voice-key:focus-visible,.astra-voice-bar button:focus-visible {outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}\r\n.astra-voice-key[aria-pressed=true] {background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}\r\n.astra-voice-key:disabled,.astra-voice-bar button:disabled {opacity:.55;cursor:default}\r\n.astra-voice-area {width:100%;max-width:916px;min-width:0;margin-inline:auto;align-self:center;container-type:inline-size}\r\n.astra-voice-bar {\r\n  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 8px 6px 14px;\r\n  font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary);\r\n  background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:15px;\r\n  box-sizing:border-box;margin:0 0 6px;position:relative;\r\n}\r\n.astra-voice-bar button {padding:6px 10px;min-height:30px}\r\n.astra-voice-bar .av-primary {background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}\r\n.astra-voice-bar .av-primary:enabled:hover {background:var(--dsw-alias-button-primary-hover)}\r\n.astra-voice-bar .av-retry {color:var(--dsw-alias-link)}\r\n.astra-voice-bar .av-progress {width:34px;height:4px;accent-color:var(--dsw-alias-brand-primary)}\r\n.astra-voice-bar .av-copy {flex:1 1 100px;min-width:0;overflow-wrap:anywhere}\r\n.astra-voice-bar .av-title {display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:500}\r\n.astra-voice-bar .av-hint,.astra-voice-bar time {font-weight:400;font-size:12px;color:var(--dsw-alias-label-secondary)}\r\n.astra-voice-bar time {font-variant-numeric:tabular-nums;white-space:nowrap}\r\n.astra-voice-bar .av-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-inline-start:auto;align-items:center}\r\n.astra-voice-bar .av-waves {display:flex;gap:2px;height:24px;align-items:center;color:var(--dsw-alias-brand-primary)}\r\n.astra-voice-bar .av-waves i {width:3px;border-radius:3px;background:currentColor;transition:height 90ms ease-out}\r\n.astra-voice-bar .av-error {color:var(--dsw-alias-state-error-primary)}\r\n.astra-voice-bar .av-preview {flex:1 0 100%;min-width:0;max-height:min(25vh,200px);overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}\r\n.astra-voice-bar .av-preview:focus-visible {outline:2px solid var(--dsw-alias-brand-primary)}\r\n@container (max-width: 550px) { .astra-voice-bar .av-copy.av-review {flex-basis:100%} }\r\n@container (max-width: 480px) { .astra-voice-bar .av-title {gap:2px 6px} .astra-voice-bar {gap:6px;padding-inline:8px} .astra-voice-bar button {padding:6px 8px} }\r\n@media (prefers-reduced-motion: reduce) { .astra-voice-bar .av-waves i {transition:none} }\r\n";
 
   // src/ui.js
   var command = "astra-voice.toggle";
@@ -835,6 +847,36 @@ registerProcessor('astra-pcm', AstraPCM);`;
             };
           }, [id]);
           const { phase, notice, level, seconds } = state;
+          const [modelState, setModelState] = React.useState(null);
+          const [modelBusy, setModelBusy] = React.useState(false);
+          const readModel = React.useCallback(async () => {
+            try {
+              const value = await request(connection.rpc, "status", {});
+              setModelState({ model: value?.model === true, install: value?.modelInstall || null });
+            } catch {
+            }
+          }, []);
+          React.useEffect(() => {
+            if (notice === "model") void readModel();
+          }, [notice, readModel]);
+          React.useEffect(() => {
+            if (modelState?.install?.state !== "running") return;
+            const timer = setInterval(() => {
+              void readModel();
+            }, 1e3);
+            return () => clearInterval(timer);
+          }, [modelState?.install?.state, readModel]);
+          async function prepareModel() {
+            setModelBusy(true);
+            try {
+              const value = await request(connection.rpc, "prepareModel", {});
+              setModelState({ model: value?.model === true, install: value?.modelInstall || null });
+            } catch (error) {
+              setModelState((previous) => ({ ...previous || {}, install: { state: "failed", error: error?.message || "request" } }));
+            } finally {
+              setModelBusy(false);
+            }
+          }
           const button = (text, action, cls, title, disabled = false) => h("button", {
             type: "button",
             className: cls,
@@ -879,6 +921,22 @@ registerProcessor('astra-pcm', AstraPCM);`;
           }
           if (phase === "idle") {
             if (!notice) return null;
+            if (notice === "model") {
+              const install = modelState?.install;
+              const running = modelBusy || install?.state === "running";
+              const ready = install?.state === "ready" && modelState?.model === true;
+              const failed = install?.state === "failed";
+              const extracting = install?.phase === "extracting" || install?.phase === "verifying" || install?.phase === "checking";
+              const progress = install?.total && install?.received ? ` ${Math.min(100, Math.floor(install.received / install.total * 100))}%` : "";
+              const text = failed ? `${t("modelFailed")}${install?.error ? `: ${install.error}` : ""}` : ready ? t("modelReady") : running ? extracting ? t("modelExtracting") : t("modelDownloading") + progress : `${t("model")} ${t("modelNote")}`;
+              return bar(
+                h("span", { className: "av-copy" + (!running && !ready ? " av-error" : ""), role: failed ? "alert" : "status" }, text),
+                !running && !ready ? button(t(failed ? "retry" : "modelPrepare"), () => {
+                  void prepareModel();
+                }, "av-primary", t("modelPrepare")) : null,
+                button("×", () => publish(id, idle), "", t("close"))
+              );
+            }
             const issue = !neutral.has(notice);
             return bar(
               h("span", { className: "av-copy" + (issue ? " av-error" : ""), role: issue ? "alert" : "status" }, t(notice)),

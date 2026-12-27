@@ -55,12 +55,12 @@
 
 ## 安装（从源码）
 
-本文档只覆盖**从源码目录安装**。npm 发布、`dsh plugin add github:...` 或预构建 tarball 的一键安装流程尚未验证；模型权重不随 git 仓库或 npm 包分发。
+你可以从源码目录安装，也可以直接从 GitHub 安装（如 `dsh plugin add github:camik86/dsh-astra-voice`）。模型权重不随 git 仓库或 npm 包分发；安装后按界面提示点「准备模型」即可。
 
 前置条件：
 
 - Windows x64 与 DSH Desktop `>=0.3.0-rc.1 <0.5.0-0`。
-- Node.js 24（含 npm），以及系统 `PATH` 中的 `curl` 和 `tar`（仅首次准备模型时使用）。
+- Node.js 24（含 npm），以及系统 `PATH` 中的 `tar`（解压模型需要；命令行 `npm run model` 也会使用 `curl`）。
 - 首次准备需要访问 npm 与 GitHub Releases；插件运行时不调用云端语音服务，也不需要语音服务账号。
 
 ```powershell
@@ -70,6 +70,8 @@ npm ci --ignore-scripts
 npm run model
 npm test          # 可选：使用模型发布包自带的语音样本，不需要麦克风
 ```
+
+模型不需要提前用命令准备：安装后点 DSH 界面里的「准备模型」即可（上面保留了命令行方式）。
 
 然后在 DSH 中打开「插件（Plugins）→ 添加插件（Add plugin）」，选择这个目录。**已安装后请保留该目录**（含 `models` 与 `node_modules`），因为这是链接安装。`client.js` 已作为预构建产物提交；修改 `src/` 后在本目录运行 `npm run build`。
 
@@ -81,9 +83,9 @@ npm test          # 可选：使用模型发布包自带的语音样本，不需
 2. 用 `curl` 下载，校验压缩包 SHA-256（`8a6fca056e1a342546edd78be4d50274e2c01898e7b8ae8fc336f6410319c399`），解压到 `models/`，再逐个校验四个权重/词表文件的 SHA-256（见 `lib/model.js`）；
 3. 若文件已存在，仅重新校验，不重复下载。
 
-四个被校验的权重/词表文件合计 **169,227,953 字节**（约 161.4 MiB）；含上游测试样本的整个模型目录约 162.4 MiB（170,272,292 字节）。这些文件不进入 git，也不在 `package.json` 的 `files` 中。运行时不会自动下载代码或权重。`models/` 已加入 `.gitignore`。
+四个被校验的权重/词表文件合计 **169,227,953 字节**（约 161.4 MiB）；含上游测试样本的整个模型目录约 162.4 MiB（170,272,292 字节）。这些文件不进入 git，也不在 `package.json` 的 `files` 中。插件运行时不会自动下载代码或权重；只有本机 owner 点击「准备模型」后才会从 GitHub 下载并校验模型。`models/` 已加入 `.gitignore`。
 
-模型缺失或校验失败时，输入框上方会提示运行 `npm run model`。若目录损坏，先把损坏目录移走备份再运行脚本。首次识别需要加载模型，可能等待数秒；空闲约两分钟后识别子进程会释放模型。
+模型缺失或校验失败时，输入框上方会显示提示和「准备模型」按钮；点击后 Host 在后台下载约 160 MB、校验并解压，完成后即可开始听写。仍可在插件目录运行 `npm run model`（即 `node scripts/model.mjs`）手动准备。若目录损坏，插件会把旧目录改名备份后重新下载。首次识别需要加载模型，可能等待数秒；空闲约两分钟后识别子进程会释放模型。
 
 ## 隐私与数据流
 
@@ -131,9 +133,9 @@ Click the waveform near Send, or press `Ctrl + Alt + M` inside DSH, allow microp
 
 ### Install from source
 
-This release documents only the source-directory install. npm publishing, `dsh plugin add github:...` and one-click tarball installs are unverified; model weights are not included in the repository or npm package.
+You can install from source or directly from GitHub (for example `dsh plugin add github:camik86/dsh-astra-voice`). Model weights are not included in the repository or npm package; after installation, click **Prepare model** when the UI asks for it.
 
-Requires Windows x64, DSH Desktop `>=0.3.0-rc.1 <0.5.0-0`, Node.js 24 with npm, and `curl` plus `tar` on `PATH` for initial model setup. Network access to npm and GitHub Releases is needed only for setup; no cloud speech account is used.
+Requires Windows x64, DSH Desktop `>=0.3.0-rc.1 <0.5.0-0`, Node.js 24 with npm, and `tar` on `PATH` for extraction (the CLI `npm run model` also uses `curl`). Network access to npm and GitHub Releases is needed only for setup; no cloud speech account is used.
 
 ```powershell
 git clone https://github.com/camik86/dsh-astra-voice.git
@@ -143,9 +145,11 @@ npm run model
 npm test          # optional; uses bundled WAV fixtures, no microphone
 ```
 
+No manual command is needed: after installing, click **Prepare model** in DSH (the CLI path above remains available).
+
 In DSH open **Plugins → Add plugin** and select this directory. Keep the linked directory (including `models` and `node_modules`) in place. `client.js` is committed prebuilt; run `npm run build` in this directory after editing `src/`.
 
-`npm run model` downloads the X-ASR 160 ms streaming Zipformer INT8 model archive from the k2-fsa sherpa-onnx `asr-models` release, checks the archive SHA-256, extracts it under `models/`, and checks the SHA-256 of the four model/vocabulary files (listed in `lib/model.js`). Those four verified files total 169,227,953 bytes (about 161.4 MiB); the extracted directory including upstream test samples is 170,272,292 bytes (about 162.4 MiB). They are git-ignored and excluded from `files`. The plugin never downloads code or weights at runtime. If files are already present, the script only re-verifies them. Move away a corrupted model folder before running it again.
+`npm run model` downloads the X-ASR 160 ms streaming Zipformer INT8 model archive from the k2-fsa sherpa-onnx `asr-models` release, checks the archive SHA-256, extracts it under `models/`, and checks the SHA-256 of the four model/vocabulary files (listed in `lib/model.js`). Those four verified files total 169,227,953 bytes (about 161.4 MiB); the extracted directory including upstream test samples is 170,272,292 bytes (about 162.4 MiB). They are git-ignored and excluded from `files`. The plugin never downloads code or weights at runtime; only when the local owner clicks **Prepare model** does it download and verify the model from GitHub. The CLI above remains available. If the folder is corrupt, the plugin renames it to a backup before downloading again.
 
 ### Optional AI proofread/edit
 

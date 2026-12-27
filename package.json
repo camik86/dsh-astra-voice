@@ -1,6 +1,6 @@
 {
   "name": "dsh-astra-voice",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Local streaming Mandarin and English dictation for the DSH composer on Windows x64, with optional AI proofreading through a model route you configure.",
   "license": "MIT",
   "author": "camik86",
